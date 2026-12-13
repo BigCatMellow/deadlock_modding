@@ -39,7 +39,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             return;
         }
 
-        _wall = new WallProbe(start, end, hit.HitPosition);
+        _wall = new WallProbe(start, end, hit.HitPosition, pawn);
         _wallWasValid = true;
         caller.PrintToConsole("[beamprobe] Wall probe saved. Keep this path clear of players.");
         Console.WriteLine($"[beamprobe] wall tick={GlobalVars.TickCount} hit={Fmt(hit.HitPosition)}");
@@ -152,7 +152,9 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
     {
         if (_wall is not { } wall)
             return false;
-        var hit = Trace.Ray(wall.Start, wall.End);
+        if (!wall.Pawn.IsValid)
+            return false;
+        var hit = Trace.Ray(wall.Start, wall.End, ignore: wall.Pawn);
         return hit.DidHit && !hit.Trace.StartInSolid &&
                Vector3.Distance(hit.HitPosition, wall.ExpectedHit) <= WallTolerance;
     }
@@ -208,5 +210,6 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         public string LastResult = "";
     }
 
-    private sealed record WallProbe(Vector3 Start, Vector3 End, Vector3 ExpectedHit);
+    private sealed record WallProbe(Vector3 Start, Vector3 End, Vector3 ExpectedHit,
+                                    CCitadelPlayerPawn Pawn);
 }
