@@ -2,7 +2,13 @@
 
 This is an observation-only Deadworks plugin. It reads primary-fire input, traces a line from the hero's eye position each server tick, and shows a cyan CBeam to the trace endpoint. It logs open space, obstruction, or the other opted-in player. It does **not** suppress native fire, apply damage, or score a duel. Native weapon effects and damage remain active during this experiment.
 
-## Build
+## Deadworks launcher route
+
+If you have the Deadworks Windows launcher, complete **Hosting** setup first. Choose a hosting folder on the same drive as the Steam Deadlock install to let the launcher hardlink game files. Create a private LAN development server and start it. The first setup also obtains the Deadworks server and its .NET runtime.
+
+Download the `beam-probe-plugin` artifact from the [successful build run](https://github.com/BigCatMellow/deadlock_modding/actions/runs/49072210155), extract `BeamProbe.dll`, and use the server's **Plugins → Add plugins** control to import it. The launcher enables imported plugins on that server. Check the server console for a load error before running the two-player check below.
+
+## Build from source
 
 1. Install the .NET 10 SDK and a private Deadworks server. Follow the [Deadworks Windows instructions](https://github.com/Deadworks-net/deadworks/blob/6e2f74bffbaa8d570fbeaf2a868b85ece347bb6f/README.md).
 2. Check out Deadworks at `6e2f74bffbaa8d570fbeaf2a868b85ece347bb6f`. Put it in a sibling directory named `deadworks`, or set `DeadworksRoot` to its absolute path.
