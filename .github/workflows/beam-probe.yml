@@ -23,12 +23,6 @@ jobs:
       - name: Build plugin against pinned Deadworks API
         shell: pwsh
         run: dotnet build .\src\BeamProbe\BeamProbe.csproj -c Release -p:DeadworksRoot="$env:GITHUB_WORKSPACE\deadworks"
-      - name: Emit DLL for local install
-        shell: pwsh
-        run: |
-          Write-Output 'DLL_BASE64_START'
-          Write-Output ([Convert]::ToBase64String([IO.File]::ReadAllBytes('src/BeamProbe/bin/Release/net10.0/BeamProbe.dll')))
-          Write-Output 'DLL_BASE64_END'
       - name: Save plugin DLL
         uses: actions/upload-artifact@v4
         with:
