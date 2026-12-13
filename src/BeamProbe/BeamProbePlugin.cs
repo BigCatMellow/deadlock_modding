@@ -55,12 +55,6 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             return;
         }
 
-        if (_wall == null)
-        {
-            caller.PrintToConsole("[beamprobe] First aim at a fixed wall and enter /beamwall.");
-            return;
-        }
-
         _players[caller.Slot] = new ProbeState();
         caller.PrintToConsole("[beamprobe] On. Hold primary fire; server trace results go to the server log.");
     }
@@ -167,7 +161,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
     private bool WallIsValid()
     {
         if (_wall is not { } wall)
-            return false;
+            return true;
         if (!wall.Pawn.IsValid)
             return false;
         var hit = Trace.Ray(wall.Start, wall.End, ignore: wall.Pawn);
