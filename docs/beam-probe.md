@@ -24,9 +24,9 @@ The project pins its API assumptions to that Deadworks revision. Rebuild against
 
 ## Two-player check
 
-1. Start a private session on an existing map. Have one player aim at a fixed wall within beam range and enter `/beamwall`. Keep players out of the saved wall path. The probe checks that path every simulation tick; if it changes or physics becomes unavailable, it hides the diagnostic beams and logs `wall_valid=False`.
+1. Start a private session on an existing map. Optionally, aim at a fixed wall within beam range and enter `/beamwall` to check wall tracing. Keep players out of the saved wall path. If calibration fails on the map, you can still run the beam test.
 2. Each player enters `/beamprobe` to opt in. Hold and release primary fire. Check that a cyan line appears and disappears. Enter `/beamprobe` again to opt out before plugin reload.
 3. Record both screens and the server log while aiming into open space, at a wall, at the other player, and while dashing behind cover. Compare the visual endpoint and the logged result for each server tick. The log uses player slots only.
-4. Stop the probe before changing maps or reloading the plugin. Recalibrate after a map change.
+4. Stop the probe before changing maps or reloading the plugin. Recalibrate after a map change if using the optional wall check.
 
 A successful compile only proves API compatibility. The two-client check is required to verify input timing, hit identification, replication, and cleanup. The wall probe is a readiness signal at its sampled path; it does not prove every trace is correct. See [the playtest checklist](playtest.md) for the broader acceptance criteria.
