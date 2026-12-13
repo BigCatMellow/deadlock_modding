@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) / [Duel rules](duel.md)
 
-**No tests have run.** Copy the record below for each session. Mark each case pass, fail, blocked or untested. Keep the evidence with the result.
+**One-player smoke test completed on 2026-12-13:** the cyan beam appeared and a wall trace reported `obstruction` after the collision filter fix. The two-player contact and cover cases below remain untested. Copy the record below for each session. Mark each case pass, fail, blocked or untested. Keep the evidence with the result.
 
 ## A · Contact prototype
 
