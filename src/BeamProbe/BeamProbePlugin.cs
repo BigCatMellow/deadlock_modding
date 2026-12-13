@@ -126,6 +126,19 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             if (trace.Trace.StartInSolid)
             {
                 StopBeam(state);
+                if (_lastTick - state.LastDiagnosticTick >= 60)
+                {
+                    state.LastDiagnosticTick = _lastTick;
+                    var hitbox = Trace.Ray(start, end, InteractionLayer.Hitbox, pawn);
+                    var world = Trace.Ray(start, end,
+                        InteractionLayer.Solid | InteractionLayer.WorldGeometry, pawn);
+                    var ahead = Trace.Ray(start + Forward(pawn.ViewAngles) * 48f,
+                        end, ignore: pawn);
+                    Console.WriteLine(
+                        $"[beamprobe:diag] slot={slot} pawn={pawn.EntityIndex} pos={Fmt(pawn.Position)} eye={Fmt(start)} " +
+                        $"default={TraceSummary(trace)} hitbox={TraceSummary(hitbox)} " +
+                        $"world={TraceSummary(world)} ahead={TraceSummary(ahead)}");
+                }
                 Log(slot, state, "invalid:start-in-solid", start);
                 continue;
             }
@@ -208,6 +221,10 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
                            -MathF.Sin(pitch));
     }
 
+    private static string TraceSummary(TraceResult trace) =>
+        $"hit={trace.DidHit},solid={trace.Trace.StartInSolid},fraction={trace.Fraction:F3}," +
+        $"entity={trace.Trace.HitEntity?.EntityIndex.ToString() ?? "none"}";
+
     private static string Fmt(Vector3 value) =>
         $"{value.X:F1},{value.Y:F1},{value.Z:F1}";
 
@@ -217,6 +234,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         public CBeam? Beam;
         public bool Firing;
         public int LastLogTick;
+        public int LastDiagnosticTick;
         public string LastResult = "";
     }
 
