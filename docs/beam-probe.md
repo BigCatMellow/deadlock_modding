@@ -6,7 +6,7 @@ This is an observation-only Deadworks plugin. It reads primary-fire input, trace
 
 If you have the Deadworks Windows launcher, complete **Hosting** setup first. Choose a hosting folder on the same drive as the Steam Deadlock install to let the launcher hardlink game files. Create a private LAN development server and start it. The first setup also obtains the Deadworks server and its .NET runtime.
 
-Download the `beam-probe-plugin` artifact from the [successful build run](https://github.com/BigCatMellow/deadlock_modding/actions/runs/49072210155), extract `BeamProbe.dll`, and use the server's **Plugins → Add plugins** control to import it. The launcher enables imported plugins on that server. Check the server console for a load error before running the two-player check below.
+Download the `beam-probe-plugin` artifact from the [successful build run](https://github.com/BigCatMellow/deadlock_modding/actions/runs/49080267209), extract `BeamProbe.dll`, and use the server's **Plugins → Add plugins** control to import it. The launcher enables imported plugins on that server. Check the server console for a load error before running the two-player check below.
 
 ## Build from source
 
