@@ -6,6 +6,9 @@
 
 | Start here | What it covers |
 | --- | --- |
+| [Research collection](docs/reference/README.md) | Searchable source, API, event and asset indexes |
+| [Beam comparison](docs/reference/beam.md) | Bebop primary fire, Deadworks CBeam and Modlock |
+| [Private server guide](docs/reference/server.md) | Hosting, map setup, measurement and recovery |
 | [Duel rules](docs/duel.md) | Movement, scoring, respawns and tracking statistics |
 | [Technical investigation](docs/feasibility.md) | Framework candidates and the first experiment |
 | [Playtest checklist](docs/playtest.md) | Pass criteria and a reusable test record |

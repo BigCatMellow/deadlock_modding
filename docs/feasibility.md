@@ -2,13 +2,15 @@
 
 [Project overview](../README.md) / [Test checklist](playtest.md)
 
+See the [expanded beam comparison](reference/beam.md) for native Bebop behavior, the Deadworks CBeam API and Modlock trace results. The [reference index](reference/README.md) links the source catalogs.
+
 ## Evidence and limits
 
 | Source | What it establishes | What remains open |
 | --- | --- | --- |
 | [Deadworks](https://github.com/Deadworks-net/deadworks) | Community server framework with C# plugins. APIs may change between revisions. | Can we build and run a compatible private server on the intended host? |
 | [Deadworks Trace API](https://docs.deadworks.net/api-reference/tracing/trace/) | Ray queries can report a hit position and fraction. Queries do nothing before physics is ready. | Can we reliably identify the opposing player and match the third-person crosshair? |
-| [Modlock](https://github.com/paralin/modlock) | Alternative custom game framework with sandboxed game logic in multiple languages. | Does it expose the input, hit detection and effects needed for this duel? |
+| [Modlock](https://github.com/paralin/modlock) | Alternative custom game framework with sandboxed game logic in multiple languages. | Can its documented input, trace and particle calls keep aim aligned under real network conditions? |
 | [Aimtrack](https://hyperline.gg/mods/aimtrack) | Existing community mode with moving targets, custom rules and timed challenges. | It does not establish that a continuous beam works or that its assets are reusable. |
 
 ## Deadworks source review
