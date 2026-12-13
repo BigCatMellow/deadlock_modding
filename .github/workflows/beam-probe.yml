@@ -1,0 +1,25 @@
+name: Beam probe build
+
+on:
+  pull_request:
+    paths:
+      - 'src/BeamProbe/**'
+      - '.github/workflows/beam-probe.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Deadworks-net/deadworks
+          ref: 6e2f74bffbaa8d570fbeaf2a868b85ece347bb6f
+          path: deadworks
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build plugin against pinned Deadworks API
+        shell: pwsh
+        run: dotnet build .\src\BeamProbe\BeamProbe.csproj -c Release -p:DeadworksRoot="$env:GITHUB_WORKSPACE\deadworks"
