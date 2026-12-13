@@ -26,6 +26,12 @@ The project pins its API assumptions to that Deadworks revision. Rebuild against
 
 On 2026-12-13, the Windows server loaded the plugin and a one-player test showed the cyan beam. The default trace was trapped inside a `post_processing_volume` on `dl_midtown`; switching to the Deadlock bullet collision group made the same wall test report `obstruction`. The wall case is verified in the server log. Player hits, cover peeks and two-client beam alignment still need a two-player test.
 
+## Solo bot check
+
+While spawned as a hero, type `/practicebot` in all chat to add one easy Inferno bot on the opposite team near you. The plugin enables bot AI. Type `/beamprobe` to turn on the diagnostic beam, then aim at the bot. The server log should report `target:bot` on contact and `obstruction` when cover blocks the ray. Type `/removebot` to remove the bot. Only one practice bot is managed by the plugin at a time.
+
+The bot uses the game's normal AI and attacks. The diagnostic beam still deals no custom damage, so this is a targeting and movement test, not a finished duel.
+
 ## Two-player check
 
 1. Start a private session on an existing map. Optionally, aim at a fixed wall within beam range and enter `/beamwall` to check wall tracing. Keep players out of the saved wall path. If calibration fails on the map, you can still run the beam test.
