@@ -29,8 +29,3 @@ jobs:
           name: beam-probe-plugin
           path: src/BeamProbe/bin/Release/net10.0/BeamProbe.dll
           if-no-files-found: error
-      - name: Emit DLL bytes for local deployment
-        shell: pwsh
-        run: |
-          $bytes = [System.IO.File]::ReadAllBytes("src/BeamProbe/bin/Release/net10.0/BeamProbe.dll")
-          Write-Output ("BEAMPROBE_DLL_BASE64=" + [Convert]::ToBase64String($bytes))
