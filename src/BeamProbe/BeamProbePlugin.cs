@@ -16,6 +16,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
     private const float WallTolerance = 24f;
     private readonly Dictionary<int, ProbeState> _players = [];
     private WallProbe? _wall;
+    private CCitadelPlayerPawn? _practiceBot;
     private int _lastTick = -1;
     private bool _wallWasValid;
 
@@ -57,6 +58,64 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
 
         _players[caller.Slot] = new ProbeState();
         caller.PrintToConsole("[beamprobe] On. Hold primary fire; server trace results go to the server log.");
+    }
+
+    [Command("practicebot", Description = "Spawn one easy AI hero bot for beam practice")]
+    public void SpawnPracticeBot(CCitadelPlayerController caller)
+    {
+        var pawn = caller.GetHeroPawn();
+        if (pawn == null || !pawn.IsValid || pawn.Health <= 0)
+        {
+            caller.PrintToConsole("[beamprobe] Spawn a hero before adding a practice bot.");
+            return;
+        }
+        if (_practiceBot is { IsValid: true })
+        {
+            caller.PrintToConsole("[beamprobe] A practice bot is already present. Use /removebot first.");
+            return;
+        }
+
+        var forwardSpot = pawn.Position + Forward(pawn.ViewAngles) * 600f;
+        var spawn = Nav.GetNearestPoint(forwardSpot, maxDistance: 250f)
+                    ?? Nav.GetRandomPoint(pawn.Position, 300f, 800f);
+        if (spawn == null)
+        {
+            caller.PrintToConsole("[beamprobe] No nearby walkable bot spawn was found.");
+            return;
+        }
+        if (!Bots.SetAiEnabled(true))
+        {
+            caller.PrintToConsole("[beamprobe] Bot AI is unavailable on this map.");
+            return;
+        }
+
+        int enemyTeam = pawn.TeamNum == 2 ? 3 : 2;
+        var bot = Bots.Add(Heroes.Inferno, enemyTeam, spawn.Value,
+                           BotDifficulty.Easy, assignLane: false);
+        if (bot == null)
+        {
+            caller.PrintToConsole("[beamprobe] The server could not add a bot.");
+            return;
+        }
+
+        _practiceBot = bot;
+        caller.PrintToConsole("[beamprobe] Practice bot spawned. Type /beamprobe, then fire at it.");
+        Console.WriteLine($"[beamprobe] practice bot spawned entity={bot.EntityIndex} team={enemyTeam} at {Fmt(spawn.Value)}");
+    }
+
+    [Command("removebot", Description = "Remove the beam practice bot")]
+    public void RemovePracticeBot(CCitadelPlayerController caller)
+    {
+        if (_practiceBot?.Controller is not { } controller || !controller.IsValid)
+        {
+            _practiceBot = null;
+            caller.PrintToConsole("[beamprobe] No practice bot is present.");
+            return;
+        }
+
+        Server.Kick(controller.Slot);
+        _practiceBot = null;
+        caller.PrintToConsole("[beamprobe] Practice bot removed.");
     }
 
     public override void OnProcessUsercmds(ProcessUsercmdsEvent args)
@@ -147,6 +206,16 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             StopBeam(state);
     }
 
+    public override void OnUnload()
+    {
+        foreach (var state in _players.Values)
+            StopBeam(state);
+        _players.Clear();
+        if (_practiceBot?.Controller is { IsValid: true } controller)
+            Server.Kick(controller.Slot);
+        _practiceBot = null;
+    }
+
     public override void OnStartupServer()
     {
         // The saved wall path and entity handles belong to the old map.
@@ -154,6 +223,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             StopBeam(state);
         _players.Clear();
         _wall = null;
+        _practiceBot = null;
         _wallWasValid = false;
         _lastTick = -1;
     }
@@ -176,6 +246,9 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         var hit = trace.Trace.HitEntity;
         if (hit == null)
             return "obstruction";
+        if (_practiceBot is { IsValid: true } bot &&
+            hit.EntityHandle == bot.EntityHandle)
+            return "target:bot";
         foreach (var (slot, other) in _players)
             if (slot != shooterSlot && other.Pawn is { IsValid: true } pawn &&
                 hit.EntityHandle == pawn.EntityHandle)
