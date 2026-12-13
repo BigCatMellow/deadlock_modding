@@ -14,7 +14,7 @@ dotnet build .\src\BeamProbe\BeamProbe.csproj -c Release -p:DeadworksRoot=C:\pat
 
 4. Copy `src\BeamProbe\bin\Release\net10.0\BeamProbe.dll` to the private server's managed `plugins` directory and restart the server. Do not load it into an ordinary client install.
 
-The project pins its API assumptions to that Deadworks revision. Rebuild against the exact revision of the server actually running before testing. The GitHub workflow compiles this project against the pinned source.
+The project pins its API assumptions to that Deadworks revision. Rebuild against the exact revision of the server actually running before testing. The GitHub workflow compiles this project against the pinned source and publishes the DLL as a build artifact, so a local SDK is optional for the first test.
 
 ## Two-player check
 
