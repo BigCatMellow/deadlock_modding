@@ -23,3 +23,9 @@ jobs:
       - name: Build plugin against pinned Deadworks API
         shell: pwsh
         run: dotnet build .\src\BeamProbe\BeamProbe.csproj -c Release -p:DeadworksRoot="$env:GITHUB_WORKSPACE\deadworks"
+      - name: Save plugin DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: beam-probe-plugin
+          path: src/BeamProbe/bin/Release/net10.0/BeamProbe.dll
+          if-no-files-found: error
