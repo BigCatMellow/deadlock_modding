@@ -79,11 +79,27 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             return;
         }
 
-        // The last command is the most recent held state. A batch is never
-        // counted as multiple simulation intervals.
+        // Read input before suppressing the native attack. The last command
+        // is the most recent held state; a batch is never multiple ticks.
+        const ulong attack = (ulong)InputButton.Attack;
         var last = args.Usercmds[^1].Base;
-        state.Firing = (last?.ButtonsPb?.Buttonstate1 & (ulong)InputButton.Attack) != 0;
+        state.Firing = (last?.ButtonsPb?.Buttonstate1 & attack) != 0;
         state.Pawn = pawn;
+
+        foreach (var usercmd in args.Usercmds)
+        {
+            var command = usercmd.Base;
+            if (command == null)
+                continue;
+            if (command.ButtonsPb is { } buttons)
+            {
+                buttons.Buttonstate1 &= ~attack; // held
+                buttons.Buttonstate2 &= ~attack; // changed this command
+                buttons.Buttonstate3 &= ~attack; // scroll
+            }
+            foreach (var step in command.SubtickMoves)
+                step.Button &= ~attack;
+        }
     }
 
     public override void OnGameFrame(bool simulating, bool firstTick, bool lastTick)
