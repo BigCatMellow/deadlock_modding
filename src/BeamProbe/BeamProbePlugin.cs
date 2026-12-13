@@ -17,6 +17,11 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
     private readonly Dictionary<int, ProbeState> _players = [];
     private WallProbe? _wall;
     private CCitadelPlayerPawn? _practiceBot;
+    private CCitadelPlayerController? _practiceOwner;
+    private bool _botAiWasEnabled;
+    private bool _botAiChanged;
+    private int _nextBotOrderTick;
+    private int _botOrbitSign = 1;
     private int _lastTick = -1;
     private bool _wallWasValid;
 
@@ -83,12 +88,6 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             caller.PrintToConsole("[beamprobe] No nearby walkable bot spawn was found.");
             return;
         }
-        if (!Bots.SetAiEnabled(true))
-        {
-            caller.PrintToConsole("[beamprobe] Bot AI is unavailable on this map.");
-            return;
-        }
-
         int enemyTeam = pawn.TeamNum == 2 ? 3 : 2;
         var bot = Bots.Add(Heroes.Inferno, enemyTeam, spawn.Value,
                            BotDifficulty.Easy, assignLane: false);
@@ -98,8 +97,19 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             return;
         }
 
+        _botAiWasEnabled = Bots.AiEnabled;
+        if (!Bots.SetAiEnabled(false))
+        {
+            if (bot.Controller is { IsValid: true } failedController)
+                Server.Kick(failedController.Slot);
+            caller.PrintToConsole("[beamprobe] Bot movement control is unavailable on this map.");
+            return;
+        }
+        _botAiChanged = true;
         _practiceBot = bot;
-        caller.PrintToConsole("[beamprobe] Practice bot spawned. Type /beamprobe, then fire at it.");
+        _practiceOwner = caller;
+        _nextBotOrderTick = 0;
+        caller.PrintToConsole("[beamprobe] Practice bot spawned. It will move near you. Type /beamprobe, then fire at it.");
         Console.WriteLine($"[beamprobe] practice bot spawned entity={bot.EntityIndex} team={enemyTeam} at {Fmt(spawn.Value)}");
     }
 
@@ -115,11 +125,19 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
 
         Server.Kick(controller.Slot);
         _practiceBot = null;
+        _practiceOwner = null;
+        RestoreBotAi();
         caller.PrintToConsole("[beamprobe] Practice bot removed.");
     }
 
     public override void OnProcessUsercmds(ProcessUsercmdsEvent args)
     {
+        if (_practiceBot is { IsValid: true } bot &&
+            bot.Controller?.Slot == args.PlayerSlot)
+        {
+            DrivePracticeBot(args, bot);
+            return;
+        }
         if (!_players.TryGetValue(args.PlayerSlot, out var state))
             return;
 
@@ -160,6 +178,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         if (!simulating || !GlobalVars.IsValid || _lastTick == GlobalVars.TickCount)
             return;
         _lastTick = GlobalVars.TickCount;
+        UpdatePracticeBotGoal();
 
         bool wallValid = WallIsValid();
         if (wallValid != _wallWasValid)
@@ -230,6 +249,8 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         if (_practiceBot?.Controller is { IsValid: true } controller)
             Server.Kick(controller.Slot);
         _practiceBot = null;
+        _practiceOwner = null;
+        RestoreBotAi();
     }
 
     public override void OnStartupServer()
@@ -240,8 +261,68 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         _players.Clear();
         _wall = null;
         _practiceBot = null;
+        _practiceOwner = null;
+        RestoreBotAi();
         _wallWasValid = false;
         _lastTick = -1;
+    }
+
+    private void RestoreBotAi()
+    {
+        if (_botAiChanged)
+            Bots.SetAiEnabled(_botAiWasEnabled);
+        _botAiChanged = false;
+    }
+
+    private void UpdatePracticeBotGoal()
+    {
+        if (_lastTick < _nextBotOrderTick ||
+            _practiceBot is not { IsValid: true } bot ||
+            _practiceOwner?.GetHeroPawn() is not { IsValid: true } target ||
+            bot.BotBrain is not { } brain)
+            return;
+
+        _nextBotOrderTick = _lastTick + 128;
+        var away = bot.Position - target.Position;
+        away.Z = 0f;
+        if (away.LengthSquared() < 1f)
+            away = Forward(target.ViewAngles);
+        away.Z = 0f;
+        away = Vector3.Normalize(away);
+        var tangent = new Vector3(-away.Y, away.X, 0f) * _botOrbitSign;
+        _botOrbitSign = -_botOrbitSign;
+        var desired = target.Position + away * 450f + tangent * 250f;
+        var goal = Nav.GetNearestPoint(desired, maxDistance: 250f)
+                   ?? Nav.GetRandomPoint(target.Position, 300f, 700f);
+        if (goal is { } point)
+            brain.MoveTo(point, run: true, tolerance: 50f);
+    }
+
+    private void DrivePracticeBot(ProcessUsercmdsEvent args, CCitadelPlayerPawn bot)
+    {
+        var target = _practiceOwner?.GetHeroPawn();
+        if (args.Paused || target == null || !target.IsValid || target.Health <= 0)
+            return;
+
+        var brain = bot.BotBrain;
+        float distance = Vector3.Distance(bot.EyePosition, target.EyePosition);
+        var shot = distance <= 900f
+            ? BulletTrace(bot.EyePosition, target.EyePosition, bot)
+            : default;
+        bool clear = distance <= 900f && !shot.Trace.StartInSolid &&
+                     (!shot.DidHit ||
+                      shot.Trace.HitEntity?.EntityHandle == target.EntityHandle);
+        foreach (var cmd in args.Usercmds)
+        {
+            if (brain?.ApplyMovement(cmd, target.EyePosition) != true)
+                Bots.SetMoveInput(cmd, bot, bot.Position, target.EyePosition);
+            if (clear && cmd.Base?.ButtonsPb is { } buttons)
+            {
+                const ulong attack = (ulong)InputButton.Attack;
+                buttons.Buttonstate1 |= attack;
+                buttons.Buttonstate2 |= attack;
+            }
+        }
     }
 
     private bool WallIsValid()
