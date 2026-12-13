@@ -1,6 +1,6 @@
 # Beam contact prototype (Windows)
 
-This is an observation-only Deadworks plugin. It reads primary-fire input, traces a line from the hero's eye position each server tick, and shows a cyan CBeam to the trace endpoint. It logs open space, obstruction, or the other opted-in player. It does **not** suppress native fire, apply damage, or score a duel. Native weapon effects and damage remain active during this experiment.
+This is an observation-only Deadworks plugin. It reads primary-fire input, traces a line from the hero's eye position each server tick, and shows a cyan CBeam to the trace endpoint. It logs open space, obstruction, or the other opted-in player. For players who opt in with `/beamprobe`, it suppresses the native primary attack while using that held input for the diagnostic beam. It does not apply custom damage or score a duel. Other attacks and abilities still use their normal game behavior.
 
 ## Deadworks launcher route
 
