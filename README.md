@@ -12,6 +12,7 @@
 | [Duel rules](docs/duel.md) | Movement, scoring, respawns and tracking statistics |
 | [Technical investigation](docs/feasibility.md) | Framework candidates and the first experiment |
 | [Playtest checklist](docs/playtest.md) | Pass criteria and a reusable test record |
+| [Beam contact prototype](docs/beam-probe.md) | Windows build and two-player diagnostic procedure |
 
 ## First milestone
 
