@@ -182,6 +182,22 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             var start = pawn.EyePosition;
             var end = start + Forward(pawn.ViewAngles) * Range;
             var trace = BulletTrace(start, end, pawn);
+            if (_practiceBot is { IsValid: true } bot &&
+                _lastTick - state.LastBotDiagnosticTick >= 60)
+            {
+                state.LastBotDiagnosticTick = _lastTick;
+                var heroTrace = BulletTrace(start, end, pawn,
+                    InteractionLayer.Solid | InteractionLayer.Hitbox |
+                    InteractionLayer.CitadelUnitHero | InteractionLayer.Player);
+                var toBot = bot.EyePosition - start;
+                float distance = toBot.Length();
+                float aim = distance > 0f
+                    ? Vector3.Dot(Vector3.Normalize(toBot), Forward(pawn.ViewAngles))
+                    : 0f;
+                Console.WriteLine(
+                    $"[beamprobe:botdiag] bot={bot.EntityIndex} botpos={Fmt(bot.Position)} distance={distance:F1} aim={aim:F3} " +
+                    $"base={TraceSummary(trace)} hero={TraceSummary(heroTrace)}");
+            }
             if (trace.Trace.StartInSolid)
             {
                 StopBeam(state);
@@ -281,12 +297,12 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
                            -MathF.Sin(pitch));
     }
 
-    private static TraceResult BulletTrace(Vector3 start, Vector3 end, CBaseEntity pawn)
+    private static TraceResult BulletTrace(Vector3 start, Vector3 end, CBaseEntity pawn,
+        InteractionLayer mask = InteractionLayer.Solid | InteractionLayer.Hitbox)
     {
         var trace = CGameTrace.Create();
         Trace.SimpleTrace(start, end, RayType_t.Line, RnQueryObjectSet.All,
-            InteractionLayer.Solid | InteractionLayer.Hitbox,
-            InteractionLayer.None, InteractionLayer.None,
+            mask, InteractionLayer.None, InteractionLayer.None,
             CollisionGroup.CitadelBullet, ref trace, pawn);
         return new TraceResult
         {
@@ -295,6 +311,14 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             DidHit = trace.DidHit,
             Trace = trace
         };
+    }
+
+    private static string TraceSummary(TraceResult trace)
+    {
+        var entity = trace.Trace.HitEntity;
+        return $"hit={trace.DidHit},solid={trace.Trace.StartInSolid}," +
+               $"fraction={trace.Fraction:F3},entity={entity?.EntityIndex.ToString() ?? "none"}," +
+               $"name={entity?.DesignerName ?? "none"}";
     }
 
     private static string Fmt(Vector3 value) =>
@@ -306,6 +330,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         public CBeam? Beam;
         public bool Firing;
         public int LastLogTick;
+        public int LastBotDiagnosticTick;
         public string LastResult = "";
     }
 
