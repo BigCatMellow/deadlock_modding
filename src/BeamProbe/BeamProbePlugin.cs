@@ -134,10 +134,14 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
                         InteractionLayer.Solid | InteractionLayer.WorldGeometry, pawn);
                     var ahead = Trace.Ray(start + Forward(pawn.ViewAngles) * 48f,
                         end, ignore: pawn);
+                    var bullet = BulletTrace(start, end, pawn);
+                    var blocker = trace.Trace.HitEntity;
                     Console.WriteLine(
                         $"[beamprobe:diag] slot={slot} pawn={pawn.EntityIndex} pos={Fmt(pawn.Position)} eye={Fmt(start)} " +
+                        $"blocker={blocker?.DesignerName ?? "none"} owner={trace.Trace.ShapeAttributes.OwnerId} " +
+                        $"group={trace.Trace.ShapeAttributes.CollisionGroup} layer={trace.Trace.ShapeAttributes.InteractsAs} " +
                         $"default={TraceSummary(trace)} hitbox={TraceSummary(hitbox)} " +
-                        $"world={TraceSummary(world)} ahead={TraceSummary(ahead)}");
+                        $"world={TraceSummary(world)} ahead={TraceSummary(ahead)} bullet={TraceSummary(bullet)}");
                 }
                 Log(slot, state, "invalid:start-in-solid", start);
                 continue;
@@ -219,6 +223,22 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         return new Vector3(MathF.Cos(pitch) * MathF.Cos(yaw),
                            MathF.Cos(pitch) * MathF.Sin(yaw),
                            -MathF.Sin(pitch));
+    }
+
+    private static TraceResult BulletTrace(Vector3 start, Vector3 end, CBaseEntity pawn)
+    {
+        var trace = CGameTrace.Create();
+        Trace.SimpleTrace(start, end, RayType_t.Line, RnQueryObjectSet.All,
+            InteractionLayer.Solid | InteractionLayer.Hitbox,
+            InteractionLayer.None, InteractionLayer.None,
+            CollisionGroup.CitadelBullet, ref trace, pawn);
+        return new TraceResult
+        {
+            HitPosition = start + (end - start) * trace.Fraction,
+            Fraction = trace.Fraction,
+            DidHit = trace.DidHit,
+            Trace = trace
+        };
     }
 
     private static string TraceSummary(TraceResult trace) =>
