@@ -22,6 +22,10 @@ dotnet build .\src\BeamProbe\BeamProbe.csproj -c Release -p:DeadworksRoot=C:\pat
 
 The project pins its API assumptions to that Deadworks revision. Rebuild against the exact revision of the server actually running before testing. The GitHub workflow compiles this project against the pinned source and publishes the DLL as a build artifact, so a local SDK is optional for the first test.
 
+## Live status
+
+On 2026-12-13, the Windows server loaded the plugin and a one-player test showed the cyan beam. The default trace was trapped inside a `post_processing_volume` on `dl_midtown`; switching to the Deadlock bullet collision group made the same wall test report `obstruction`. The wall case is verified in the server log. Player hits, cover peeks and two-client beam alignment still need a two-player test.
+
 ## Two-player check
 
 1. Start a private session on an existing map. Optionally, aim at a fixed wall within beam range and enter `/beamwall` to check wall tracing. Keep players out of the saved wall path. If calibration fails on the map, you can still run the beam test.
