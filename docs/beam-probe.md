@@ -1,0 +1,26 @@
+# Beam contact prototype (Windows)
+
+This is an observation-only Deadworks plugin. It reads primary-fire input, traces a line from the hero's eye position each server tick, and shows a cyan CBeam to the trace endpoint. It logs open space, obstruction, or the other opted-in player. It does **not** suppress native fire, apply damage, or score a duel. Native weapon effects and damage remain active during this experiment.
+
+## Build
+
+1. Install the .NET 10 SDK and a private Deadworks server. Follow the [Deadworks Windows instructions](https://github.com/Deadworks-net/deadworks/blob/6e2f74bffbaa8d570fbeaf2a868b85ece347bb6f/README.md).
+2. Check out Deadworks at `6e2f74bffbaa8d570fbeaf2a868b85ece347bb6f`. Put it in a sibling directory named `deadworks`, or set `DeadworksRoot` to its absolute path.
+3. From this repository, run:
+
+```powershell
+dotnet build .\src\BeamProbe\BeamProbe.csproj -c Release -p:DeadworksRoot=C:\path\to\deadworks
+```
+
+4. Copy `src\BeamProbe\bin\Release\net10.0\BeamProbe.dll` to the private server's managed `plugins` directory and restart the server. Do not load it into an ordinary client install.
+
+The project pins its API assumptions to that Deadworks revision. Rebuild against the exact revision of the server actually running before testing. The GitHub workflow compiles this project against the pinned source.
+
+## Two-player check
+
+1. Start a private session on an existing map. Have one player aim at a fixed wall within beam range and enter `/beamwall`. Keep players out of the saved wall path. The probe checks that path every simulation tick; if it changes or physics becomes unavailable, it hides the diagnostic beams and logs `wall_valid=False`.
+2. Each player enters `/beamprobe` to opt in. Hold and release primary fire. Check that a cyan line appears and disappears. Enter `/beamprobe` again to opt out before plugin reload.
+3. Record both screens and the server log while aiming into open space, at a wall, at the other player, and while dashing behind cover. Compare the visual endpoint and the logged result for each server tick. The log uses player slots only.
+4. Stop the probe before changing maps or reloading the plugin. Recalibrate after a map change.
+
+A successful compile only proves API compatibility. The two-client check is required to verify input timing, hit identification, replication, and cleanup. The wall probe is a readiness signal at its sampled path; it does not prove every trace is correct. See [the playtest checklist](playtest.md) for the broader acceptance criteria.
