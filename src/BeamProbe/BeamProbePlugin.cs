@@ -31,7 +31,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
 
         var start = pawn.EyePosition;
         var end = start + Forward(pawn.ViewAngles) * Range;
-        var hit = Trace.Ray(start, end, ignore: pawn);
+        var hit = BulletTrace(start, end, pawn);
         if (!hit.DidHit || hit.Trace.StartInSolid ||
             hit.Trace.HitEntity?.As<CCitadelPlayerPawn>() != null)
         {
@@ -122,27 +122,10 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
 
             var start = pawn.EyePosition;
             var end = start + Forward(pawn.ViewAngles) * Range;
-            var trace = Trace.Ray(start, end, ignore: pawn);
+            var trace = BulletTrace(start, end, pawn);
             if (trace.Trace.StartInSolid)
             {
                 StopBeam(state);
-                if (_lastTick - state.LastDiagnosticTick >= 60)
-                {
-                    state.LastDiagnosticTick = _lastTick;
-                    var hitbox = Trace.Ray(start, end, InteractionLayer.Hitbox, pawn);
-                    var world = Trace.Ray(start, end,
-                        InteractionLayer.Solid | InteractionLayer.WorldGeometry, pawn);
-                    var ahead = Trace.Ray(start + Forward(pawn.ViewAngles) * 48f,
-                        end, ignore: pawn);
-                    var bullet = BulletTrace(start, end, pawn);
-                    var blocker = trace.Trace.HitEntity;
-                    Console.WriteLine(
-                        $"[beamprobe:diag] slot={slot} pawn={pawn.EntityIndex} pos={Fmt(pawn.Position)} eye={Fmt(start)} " +
-                        $"blocker={blocker?.DesignerName ?? "none"} owner={trace.Trace.ShapeAttributes.OwnerId} " +
-                        $"group={trace.Trace.ShapeAttributes.CollisionGroup} layer={trace.Trace.ShapeAttributes.InteractsAs} " +
-                        $"default={TraceSummary(trace)} hitbox={TraceSummary(hitbox)} " +
-                        $"world={TraceSummary(world)} ahead={TraceSummary(ahead)} bullet={TraceSummary(bullet)}");
-                }
                 Log(slot, state, "invalid:start-in-solid", start);
                 continue;
             }
@@ -181,7 +164,7 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
             return true;
         if (!wall.Pawn.IsValid)
             return false;
-        var hit = Trace.Ray(wall.Start, wall.End, ignore: wall.Pawn);
+        var hit = BulletTrace(wall.Start, wall.End, wall.Pawn);
         return hit.DidHit && !hit.Trace.StartInSolid &&
                Vector3.Distance(hit.HitPosition, wall.ExpectedHit) <= WallTolerance;
     }
@@ -241,10 +224,6 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         };
     }
 
-    private static string TraceSummary(TraceResult trace) =>
-        $"hit={trace.DidHit},solid={trace.Trace.StartInSolid},fraction={trace.Fraction:F3}," +
-        $"entity={trace.Trace.HitEntity?.EntityIndex.ToString() ?? "none"}";
-
     private static string Fmt(Vector3 value) =>
         $"{value.X:F1},{value.Y:F1},{value.Z:F1}";
 
@@ -254,7 +233,6 @@ public sealed class BeamProbePlugin : DeadworksPluginBase
         public CBeam? Beam;
         public bool Firing;
         public int LastLogTick;
-        public int LastDiagnosticTick;
         public string LastResult = "";
     }
 
