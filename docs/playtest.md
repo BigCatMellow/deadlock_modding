@@ -7,6 +7,7 @@
 ## A · Contact prototype
 
 - [ ] Both players join a private session. A held input produces one continuous contact stream without ordinary attack damage.
+- [ ] Confirm a known wall hit before scoring. Simulate a failed wall check and verify that scoring pauses, uncertain samples stay out of accuracy and a successful recheck allows scoring to resume.
 - [ ] Aim at open space, a stationary opponent and a wall. The reported result distinguishes all three.
 - [ ] Repeat corner peeks from both sides. A visible opponent behind solid cover takes no damage once the path is blocked.
 - [ ] Dash across the beam and behind cover ten times per player. Compare recordings from both clients with server timestamps. Record any visible mismatch and its duration.
